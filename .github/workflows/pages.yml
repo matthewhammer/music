@@ -1,0 +1,30 @@
+# matthewhammer.org/music/: the files as they are, deployed by GitHub Actions. Moved here from matthewhammer.github.io
+# on 2026-12-13 so the homepage stays well under Pages' 1 GB limit (the music was 669 of its 855 MB); as a project site
+# under the user site's custom domain, every file keeps its URL, matthewhammer.org/music/NAME.
+on:
+  push:
+    branches: [ "master" ]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+      - id: deployment
+        uses: actions/deploy-pages@v4
